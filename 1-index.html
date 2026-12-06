@@ -1,0 +1,1356 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Cozinha</title>
+<!-- Versão iPad: iOS 9.3.5. Arquivo único, sem login ou bibliotecas. -->
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{width:100%;height:100%}
+body{font-family:-apple-system,Helvetica,Arial,sans-serif;color:#2e3440;background:#f6efe9;background:radial-gradient(ellipse at 5% 5%,#ffd9c7,transparent 65%),radial-gradient(ellipse at 95% 10%,#cfe3fb,transparent 65%),radial-gradient(ellipse at 90% 95%,#cdeedd,transparent 65%),#eee5f4;-webkit-user-select:none;user-select:none}
+/* iOS 9: no Grid, CSS variables, flex gap or mandatory backdrop blur. */
+.grid{position:relative;width:100%;height:100%;min-height:650px}
+.card{position:absolute;overflow:hidden;padding:22px 26px;background:rgba(255,255,255,.72);border:1px solid rgba(255,255,255,.9);border-radius:30px;box-shadow:0 8px 24px rgba(90,80,110,.10);display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column}
+#clock,#timer,#music{left:2%;width:44%}
+#recipe{left:48%;width:50%}
+#clock{top:2.4%;height:22%}
+#timer{top:26.8%;height:42.4%}
+#music{top:71.6%;height:26%}
+#recipe{top:2.4%;height:95.2%}
+.label{font-size:18px;font-weight:600;color:#5b6472;margin-bottom:8px}
+#clock{-webkit-justify-content:center;justify-content:center}
+#time{font-size:90px;font-size:13vmin;font-weight:700;letter-spacing:-.04em;line-height:1;white-space:nowrap;font-variant-numeric:tabular-nums}
+#time span{opacity:.5}#date{font-size:22px;line-height:1.25;font-weight:500;margin-top:10px;color:#5b6472}
+#tdisp{font-size:88px;font-size:12vmin;font-weight:700;line-height:1.1;text-align:center;margin:2px 0 14px;font-variant-numeric:tabular-nums}
+.row{display:-webkit-flex;display:flex;width:100%;-webkit-flex-shrink:0;flex-shrink:0}.row .btn+.btn{margin-left:10px}
+.btn{-webkit-appearance:none;appearance:none;-webkit-flex:1;flex:1;min-width:0;min-height:54px;border:0;border-radius:20px;padding:16px 8px;font:inherit;font-size:27px;line-height:1.15;font-weight:700;color:#2e3440;background:rgba(255,255,255,.85);box-shadow:0 3px 10px rgba(90,80,110,.09);cursor:pointer}
+.btn:active{background:#e9e2dc}.btn.main{background:#d96f4a;color:#fff}.btn.sec{font-size:22px;font-weight:600;background:rgba(255,255,255,.6)}.btn:disabled{opacity:.4;cursor:default}
+#timer .row+.row{margin-top:12px}#timer.ring{background:#ffdfbd}#stop{display:none;background:#bd3632;color:white;font-size:29px}#timer.ring #stop{display:block}#timer.ring .row{display:none}#timer.ring #stoprow{display:-webkit-flex;display:flex}#stoprow{display:none}
+/* Música */
+#music{-webkit-justify-content:center;justify-content:center}
+#station{font-size:24px;font-weight:700;margin-bottom:2px}
+#mstat{font-size:17px;color:#5b6472;margin-bottom:12px}
+#music .btn{font-size:26px}
+/* Receita */
+#rsel{-webkit-appearance:none;appearance:none;width:100%;font:inherit;font-size:23px;font-weight:600;color:#2e3440;background:rgba(255,255,255,.85);border:0;border-radius:16px;padding:12px 14px;margin-bottom:12px;box-shadow:0 3px 10px rgba(90,80,110,.09)}
+#tabs,#cattabs{margin-bottom:12px}
+#tabs .btn,#cattabs .btn{font-size:22px;padding:12px 8px;min-height:48px}
+#tabs .btn.on,#cattabs .btn.on{background:#6fae94;color:#fff}
+#rbody{-webkit-flex:1;flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch}
+#rbody ul{list-style:none}
+#rbody li{font-size:24px;font-weight:600;line-height:1.3;padding:10px 2px;border-bottom:1px solid rgba(90,80,110,.12)}
+#rbody li:last-child{border-bottom:0}
+#rnote{font-size:16px;color:#5b6472;margin-top:10px}
+#dots{display:-webkit-flex;display:flex;margin:4px 0 12px;-webkit-flex-shrink:0;flex-shrink:0}#dots i{-webkit-flex:1;flex:1;height:7px;border-radius:5px;background:rgba(255,255,255,.8)}#dots i+i{margin-left:6px}#dots i.on{background:#6fae94}
+#stepn{font-size:18px;font-weight:600;color:#477b66;margin-bottom:7px}#steptxt{font-size:28px;font-weight:600;line-height:1.25}#stepbtn{margin-top:10px;padding:12px 15px;font-size:20px;background:#cdeedd;min-height:48px}
+#stepnav{margin-top:14px}#stepnav .btn{font-size:24px;padding:14px 8px}
+@media(max-height:700px) and (min-aspect-ratio:1/1){.grid{min-height:600px}.card{padding:16px 22px}.label{margin-bottom:6px}#time{font-size:80px}#date{font-size:20px;margin-top:6px}#tdisp{margin-bottom:10px}#rsel{margin-bottom:8px}#steptxt{font-size:25px}#rbody li{font-size:21px;padding:8px 2px}#station{font-size:21px}#mstat{margin-bottom:8px}}
+@media(max-aspect-ratio:1/1){body{overflow-y:auto}.grid{height:auto;min-height:100%}.card{position:relative!important;top:auto!important;left:auto!important;width:94%!important;height:auto!important;margin:3% auto;padding:22px}#clock{min-height:170px}#timer{min-height:330px}#music{min-height:180px}#recipe{min-height:480px}#time{font-size:19vmin}#tdisp{font-size:90px}#rbody{min-height:200px}#date{font-size:21px}}
+</style>
+</head>
+<body>
+<div class="grid">
+
+  <section class="card" id="clock">
+    <div id="time">--<span>:</span>--</div>
+    <div id="date"></div>
+  </section>
+
+  <section class="card" id="timer">
+    <div class="label">Cronômetro</div>
+    <div id="tdisp">00:00</div>
+    <div class="row">
+      <button class="btn" data-min="5">5 min</button>
+      <button class="btn" data-min="10">10 min</button>
+      <button class="btn" data-min="30">30 min</button>
+    </div>
+    <div class="row">
+      <button class="btn sec" id="plus">+1 min</button>
+      <button class="btn sec" id="pause">Pausar</button>
+      <button class="btn sec" id="reset">Zerar</button>
+    </div>
+    <div class="row" id="stoprow"><button class="btn" id="stop">Parar alarme</button></div>
+  </section>
+
+  <section class="card" id="music">
+    <div class="label">Música</div>
+    <div id="station">Antena 1</div>
+    <div id="mstat">Toque em Tocar para ouvir ao vivo</div>
+    <div class="row">
+      <button class="btn main" id="mplay">Tocar</button>
+      <button class="btn sec" id="mstop">Parar</button>
+    </div>
+    <audio id="radio" preload="none" src="https://antenaone.crossradio.com.br/stream/1"></audio>
+  </section>
+
+  <section class="card" id="recipe">
+    <div class="label">Receitas</div>
+    <div class="row" id="cattabs">
+      <button class="btn on" id="catsal">Salgadas</button>
+      <button class="btn" id="catdoc">Doces</button>
+    </div>
+    <select id="rsel"></select>
+    <div class="row" id="tabs">
+      <button class="btn on" id="tabing">Ingredientes</button>
+      <button class="btn" id="tabprep">Preparo</button>
+    </div>
+    <div id="dots" style="display:none"></div>
+    <div id="rbody"></div>
+    <div class="row" id="stepnav" style="display:none">
+      <button class="btn" id="prev">Anterior</button>
+      <button class="btn main" id="next">Próximo</button>
+    </div>
+  </section>
+
+</div>
+
+<script>
+/* ============================================================
+   RECEITAS: para adicionar uma nova, copie um bloco { ... },
+   preencha titulo, ingredientes e passos. "min" no passo cria
+   um botão que inicia o cronômetro com aqueles minutos.
+   categoria: "doce" coloca a receita na aba Doces; sem ela, Salgadas.
+   ============================================================ */
+var RECEITAS = [
+  {
+    titulo: "Almôndegas ao molho de tomate",
+    ingredientes: [
+      "500 g de carne moída",
+      "1 dente de alho picado",
+      "1/2 cebola picada",
+      "2 colheres de sopa de farinha de arroz (a receita original leva farinha de rosca ou pão amanhecido, que têm glúten)",
+      "2 colheres de sopa de azeite",
+      "1 ovo",
+      "Sal e pimenta-do-reino a gosto",
+      "Molho de tomate para cozinhar"
+    ],
+    obs: ["Sem glúten: a troca por farinha de arroz já está incorporada nesta versão.", "Congelam bem.", "Calorias (estimativa, base TACO): cerca de 1.070 kcal no total, sem o molho de tomate (quantidade não informada). Supõe carne moída tipo acém crua, 1 ovo de 50 g, 2 colheres de sopa de azeite (24 g) e 20 g de farinha de arroz. Rendimento não informado, então sem valor por porção."],
+    passos: [
+      { t: "Misturar tudo e moldar bolinhas." },
+      { t: "Selar na frigideira (ou assar a 200 °C por uns 20 min)." },
+      { t: "Terminar no molho de tomate em fogo baixo por 10-15 min." }
+    ]
+  },
+  {
+    titulo: "Arroz de fraldinha",
+    fonte: "TudoGostoso: https://www.tudogostoso.com.br/receita/320032-arroz-de-fraldinha.html",
+    ingredientes: [
+      "500 g de fraldinha",
+      "1 e 1/2 xícara (chá) de arroz",
+      "200 g de bacon",
+      "1 cebola picada",
+      "2 dentes de alho picados",
+      "1 tomate picado",
+      "1 colher (sopa) de molho shoyu",
+      "1 lata de molho de tomate",
+      "2 folhas de louro",
+      "Sal, pimenta-do-reino, cheiro-verde e azeite a gosto",
+      "Queijo parmesão ralado a gosto (opcional)"
+    ],
+    obs: ["Rende 4 porções. Tempo: cerca de 1h30.", "Sem glúten: shoyu tradicional contém glúten - usar shoyu sem glúten; conferir o rótulo do bacon.", "Calorias (estimativa): cerca de 820 kcal por porção (rende 4). Base TACO para fraldinha crua com gordura (500 g), arroz cru (supondo 1 e 1/2 xícara = 270 g), cebola e tomate. Bacon (200 g, cru, sem descontar a gordura que fica na panela) e lata de molho de tomate (340 g) por valores típicos de rótulo, não TACO. O azeite não entra na conta (quantidade a gosto)."],
+    passos: [
+      { t: "Na panela de pressão, fritar o bacon no azeite até dourar e reservar." },
+      { t: "Na mesma panela, selar a fraldinha dos dois lados e reservar." },
+      { t: "Refogar cebola, alho, tomate, shoyu, molho de tomate, sal e pimenta; voltar a fraldinha." },
+      { t: "Cobrir com água, adicionar o louro, tampar e cozinhar 40 min após pegar pressão.", min: 40 },
+      { t: "Retirar a carne e desfiar com dois garfos." },
+      { t: "Cozinhar o arroz no caldo da carne, adicionando mais água se necessário." },
+      { t: "Voltar a carne desfiada à panela e, com o arroz cozido, finalizar com o bacon, o cheiro-verde e o parmesão." }
+    ]
+  },
+  {
+    titulo: "Bife acebolado suculento",
+    fonte: "Livro Refeições Saudáveis para Congelar, de Patrícia Stênico, pág. 65. Lote enviado pela Val em 28/11/2026.",
+    ingredientes: [
+      "6 bifes de patinho de 1 cm de altura, ou contra-filé ou outra carne (720 g)",
+      "4 dentes de alho picadinhos",
+      "50 ml de vinagre de álcool ou outro",
+      "Cerca de 1/2 colher (sobremesa) de sal",
+      "2 colheres (sopa) de azeite de oliva extravirgem",
+      "Para finalizar:",
+      "1 colher (sopa) de manteiga",
+      "3 cebolas fatiadas bem fininhas",
+      "100 ml de água",
+      "Sal e pimenta-do-reino"
+    ],
+    obs: ["Rende 6 porções; porção sugerida 1 bife (120 g). Selo do livro: Zero Glúten.", "Conservação (prazos do livro, sem verificação independente): geladeira 3 dias, freezer 3 meses."],
+    passos: [
+      { t: "Juntar os bifes em uma tigela e temperar com alho, vinagre e sal. Massagear a carne com os temperos e deixar descansar 30 minutos na geladeira." },
+      { t: "Com um fio de azeite em uma frigideira bem quente, grelhar os bifes já temperados dos dois lados." },
+      { t: "Retirar da frigideira e reservar em um prato." },
+      { t: "Na mesma frigideira, juntar a manteiga e as cebolas fatiadas, com uma pitada de sal e pimenta-do-reino." },
+      { t: "Ter paciência e deixar a cebola murchar bem." },
+      { t: "Voltar os bifes à frigideira com as cebolas, adicionar 100 ml de água, abaixar o fogo e tampar por 3 a 5 minutos." },
+      { t: "Pronto para servir ou para congelar em marmitinhas." }
+    ]
+  },
+  {
+    titulo: "Bolo de banana",
+    categoria: "doce",
+    ingredientes: [
+      "3 bananas maduras",
+      "3 ovos",
+      "1/2 xícara de chá de óleo",
+      "2 colheres de sopa de uvas-passas",
+      "1 e 1/2 xícara de chá de aveia em flocos finos",
+      "1 colher de sopa de fermento",
+      "Canela a gosto"
+    ],
+    obs: ["Receita enviada por foto.", "Calorias (estimativa): cerca de 2.000 kcal no total, quase metade vinda do óleo. Base TACO, supondo bananas de 100 g sem casca, ovos de 50 g, 1/2 xícara de óleo = 110 g e 1 e 1/2 xícara de aveia = 120 g; uvas-passas por valor típico (~300 kcal/100 g). Rendimento não informado (depende do tamanho das forminhas), então sem valor por unidade."],
+    passos: [
+      { t: "Preaquecer o forno a 180 °C." },
+      { t: "Bater no liquidificador as bananas, os ovos, as uvas-passas e o óleo." },
+      { t: "Misturar a parte batida com a aveia e, em seguida, misturar o fermento levemente." },
+      { t: "Colocar em forminhas individuais de silicone; se preferir, untar com azeite e colocar uma rodela de banana no fundo da forma." },
+      { t: "Assar por aproximadamente 25 min a 180 °C.", min: 25 }
+    ]
+  },
+  {
+    titulo: "Brownie de \u00e1gua",
+    categoria: "doce",
+    fonte: "Post do Instagram @nutri.rafaalvarez, de 27/09 (screenshot enviado pelo Chico em 24/11/2026).",
+    ingredientes: [
+      "100 g de farinha de aveia",
+      "50 g de cacau",
+      "50 g de ado\u00e7ante ou mel",
+      "5 g de fermento qu\u00edmico",
+      "200 ml de \u00e1gua quente",
+      "15 g de castanhas + 15 g de chocolate"
+    ],
+    obs: [
+      "Rende 8 por\u00e7\u00f5es.",
+      "O post indica cerca de 98 kcal por por\u00e7\u00e3o (3,8 g de prote\u00ednas, 10,5 g de carboidratos, 4,6 g de gorduras); valor da fonte, n\u00e3o verificado, e varia conforme o ado\u00e7ante/mel e o chocolate usados.",
+      "O post n\u00e3o detalha o preparo; informa apenas o forno."
+    ],
+    passos: [
+      { t: "Levar ao forno preaquecido a 180 \u00b0C por 20 a 25 minutos.", min: 20 }
+    ]
+  },
+  {
+    titulo: "Cookies saudáveis de aveia e chocolate",
+    categoria: "doce",
+    fonte: "Post do Instagram @juliaottoni (screenshot enviado pelo Chico em 24/11/2026).",
+    ingredientes: [
+      "1 ovo",
+      "1/2 copo de adoçante",
+      "Essência ou extrato de baunilha (opcional)",
+      "1 copo cheio de farinha de aveia (120 g)",
+      "1/2 colher de chá de bicarbonato de sódio",
+      "Chocolate picado (a autora usou amargo, 80 g)"
+    ],
+    obs: ["Rendimento: 8 unidades.", "Valores nutricionais informados na publicação original (não calculados aqui), por unidade: 139 kcal, 7,4 g de gordura, 15,2 g de carboidratos, 3,6 g de proteína.", "Dica: se precisar evitar glúten, conferir se a farinha de aveia é certificada sem glúten."],
+    passos: [
+      { t: "Na batedeira, bater o ovo, o adoçante e a essência até ficar clarinho." },
+      { t: "Juntar a farinha de aveia, o bicarbonato e o chocolate picado e misturar bem." },
+      { t: "Levar ao freezer por 10 minutos para a massa endurecer.", min: 10 },
+      { t: "Levar ao forno em forma untada ou à airfryer, com boa distância entre os cookies, a 180 °C por 10 minutos. Esperar esfriar.", min: 10 }
+    ]
+  },
+  {
+    titulo: "Costelinha bem temperada ao forno",
+    fonte: "Ana Maria Braga / Receitas Globo: https://receitas.globo.com/ana-maria-braga/salgados/costelinha-bem-temperada-ao-forno.ghtml",
+    ingredientes: [
+      "3 cebolas picadas",
+      "3 dentes de alho picados",
+      "1 colher de sopa de hortelã picada",
+      "3 colheres de sopa de salsinha",
+      "1/4 de xícara de chá de vinagre balsâmico (50 ml)",
+      "3 colheres de sopa de molho shoyu",
+      "2 colheres de sopa de azeite de oliva",
+      "1 colher de sobremesa de sal",
+      "Noz-moscada moída a gosto",
+      "1,5 kg de costelinha suína"
+    ],
+    obs: ["Rende 6 porções. Nível: média. Tempo: cerca de 2h de forno, mais marinada de no mínimo 4 horas na geladeira.", "Sirva com batatas coradas.", "Sem glúten (nota, não faz parte da receita original): o shoyu comum contém trigo; usar shoyu rotulado sem glúten e conferir o rótulo da marca."],
+    passos: [
+      { t: "Misturar os ingredientes e temperar a costelinha." },
+      { t: "Deixar em repouso em vasilha tampada, na geladeira, por no mínimo 4 horas." },
+      { t: "Forrar uma assadeira com papel-alumínio e dispor a costelinha, com a parte da gordura voltada para cima, e a marinada." },
+      { t: "Cobrir com papel-alumínio e levar ao forno alto preaquecido a 220 °C por 1 hora e 40 minutos.", min: 100 },
+      { t: "Retirar o papel e manter no forno até dourar. Servir com batatas coradas." }
+    ]
+  },
+  {
+    titulo: "Creme de alho",
+    fonte: "Ficha enviada pela Val em 23/11/2026 (transcrita da imagem; sem URL de origem).",
+    ingredientes: [
+      "2 dentes de alho",
+      "1/3 de xícara (chá) de cream cheese",
+      "1/2 xícara (chá) de óleo vegetal (ver observação)",
+      "1/4 de xícara (chá) de azeite de oliva extra virgem",
+      "85 g de iogurte natural integral",
+      "1/4 de xícara (chá) de leite integral",
+      "1/4 de xícara (chá) de queijo tipo emental",
+      "25 g de queijo de cabra tipo Pecorino (nome como aparece na fonte; queijo a confirmar)",
+      "1 colher de sopa de cebola em pó",
+      "Sal e pimenta-do-reino moída na hora a gosto"
+    ],
+    obs: [
+      "Uso (segundo a fonte): hambúrguer, choripan e brusquetas.",
+      "A fonte escreve \"1\\2 xícara (chá)\" de óleo vegetal; foi lido como 1/2 xícara.",
+      "O queijo está como \"queijo de cabra tipo Pecorino\" na fonte; confirmar este queijo.",
+      "Rendimento, tempo de preparo, conservação e descongelamento não informados na fonte.",
+      "Sem glúten: não informado na fonte.", "Calorias (estimativa): cerca de 2.030 kcal no total, uns 70% vindos do óleo (1/2 xícara = 110 g) e do azeite (1/4 xícara = 55 g). Cream cheese, emental e pecorino estimados por valores típicos, não TACO. Rendimento não informado, então sem valor por colher."
+    ],
+    passos: [
+      { t: "Processar bem os ingredientes." },
+      { t: "Colocar o óleo na etapa final, aos poucos, até chegar na textura desejada." },
+      { t: "Se passar do ponto, acrescentar um pouco de água para contornar a situação." }
+    ]
+  },
+  {
+    titulo: "Creme de mandioquinha com fraldinha",
+    fonte: "Instagram @receitasdoyan (\"pronta em 30 minutos\"), enviada pela Val",
+    ingredientes: [
+      "200g bacon",
+      "500g fraldinha",
+      "1 cebola grande",
+      "4 dentes de alho",
+      "Cheiro-verde a gosto",
+      "Sal e páprica a gosto",
+      "Creme: 600g mandioquinha",
+      "Creme: 1 caixinha de creme de leite",
+      "Creme: 200g requeijão",
+      "Creme: 200ml leite",
+      "Creme: 150g mussarela",
+      "Creme: sal a gosto e pimenta-do-reino",
+      "Para finalizar: batata palha e bacon por cima"
+    ],
+    obs: ["O modo de preparo é uma sugestão, adaptada de receitas parecidas (a receita original da autora não foi encontrada). Ingredientes e quantidades são os da receita enviada.", "Sem glúten: conferir no rótulo se batata palha, bacon e requeijão são sem glúten.", "Os tempos de pressão (10 min) e de cozimento da carne (10 a 20 min) são sugestões."],
+    passos: [
+      { t: "(sugestão) Cozinhar a mandioquinha em pedaços, com sal, até ficar bem macia (na pressão, uns 10 min). Escorrer.", min: 10 },
+      { t: "(sugestão) Cortar a fraldinha em cubos pequenos e temperar com sal e páprica. Picar a cebola e amassar o alho." },
+      { t: "(sugestão) Fritar o bacon em cubos até ficar crocante. Separar um pouco para decorar." },
+      { t: "(sugestão) No bacon que ficou, selar a fraldinha em fogo alto. Juntar a cebola e o alho e refogar. Se a carne estiver dura, acrescentar um pouco de água e cozinhar tampada (10 a 20 min).", min: 10 },
+      { t: "(sugestão) Bater no liquidificador a mandioquinha com o leite, o requeijão e o creme de leite. Ajustar sal e pimenta." },
+      { t: "(sugestão) Juntar o creme à carne e aquecer 5 min em fogo baixo. Acrescentar o cheiro-verde.", min: 5 },
+      { t: "(sugestão) Em um refratário, cobrir com a mussarela e gratinar a 200 °C por uns 10 min.", min: 10 },
+      { t: "(sugestão) Finalizar com o bacon reservado e a batata palha." }
+    ]
+  },
+  {
+    titulo: "Curry de frango com legumes e leite de coco",
+    fonte: "Amor e Receitas, \"Frango ao Curry com Leite de Coco e Legumes\", de Gisleini Cipriani: https://amoreceitas.com.br/frango-ao-curry-com-leite-de-coco-e-legumes/",
+    ingredientes: [
+      "500 g de peito de frango em cubos",
+      "sal e pimenta-do-reino a gosto",
+      "2 colheres de sopa de óleo ou azeite",
+      "1 cebola média picada",
+      "2 dentes de alho picados",
+      "1 pedaço de gengibre fresco (~2 cm) picado ou ralado",
+      "2 colheres de sopa de curry em pó",
+      "1 colher de chá de cominho em pó (opcional)",
+      "1 colher de chá de cúrcuma em pó (opcional)",
+      "1 cenoura grande em rodelas finas",
+      "1 pimentão vermelho em tiras",
+      "1 abobrinha média em rodelas ou meias-luas",
+      "200 g de vagem em pedaços",
+      "1 lata de leite de coco (400 ml)",
+      "1 xícara de caldo de galinha ou água",
+      "1 colher de sopa de shoyu",
+      "suco de 1/2 limão",
+      "coentro fresco picado (opcional)"
+    ],
+    obs: ["Sem glúten: usar shoyu sem glúten. Conferir os rótulos do curry em pó e do caldo de galinha, se usar pronto.", "Calorias (estimativa): cerca de 1.700 kcal no total, com o leite de coco (lata de 400 g, TACO 166 kcal/100 g) contribuindo com cerca de 665 kcal. Supõe 500 g de legumes no total e 2 colheres de sopa de óleo (24 g); curry em pó por valor típico. Rendimento não informado, então sem valor por porção."],
+    passos: [
+      { t: "Temperar o frango com sal e pimenta e dourar no óleo por 5 a 7 minutos; reservar." },
+      { t: "Na mesma panela, refogar cebola, alho e gengibre por ~3 minutos; juntar o curry, o cominho e a cúrcuma e cozinhar 1 a 2 minutos." },
+      { t: "Adicionar os legumes, mexer e cozinhar 5 minutos." },
+      { t: "Despejar o leite de coco, o caldo e o shoyu, deixar ferver, voltar o frango à panela e cozinhar em fogo médio-baixo por 10 a 15 minutos, até o frango cozinhar e os legumes amaciarem." },
+      { t: "Finalizar com o limão e ajustar sal e pimenta." }
+    ]
+  },
+  {
+    titulo: "Doce de banana sem açúcar adicionado",
+    categoria: "doce",
+    fonte: "Receita Natureba, \"Doce de Banana Sem Açúcar\": https://receitanatureba.com/doce-de-banana-sem-acucar/",
+    ingredientes: [
+      "3 bananas grandes bem maduras",
+      "1/4 de xícara de água",
+      "Canela em pó a gosto (opcional)"
+    ],
+    obs: ["Sem açúcar adicionado: a doçura vem da própria banana bem madura.", "A receita original lista adoçante como opcional; esta versão não usa.", "Fica bom de colher, como geleia (mais mole) ou em bolinhas tipo brigadeiro.", "Calorias (estimativa, base TACO banana nanica): cerca de 340 kcal no total, supondo bananas grandes de ~120 g sem casca cada. Rendimento não informado."],
+    passos: [
+      { t: "Cortar as bananas em rodelas médias e colocar em uma panela." },
+      { t: "Levar ao fogo médio, mexendo, até a banana começar a derreter como um purê." },
+      { t: "Adicionar a água (e a canela, se quiser) e mexer por uns 10 min, até ficar consistente e começar a soltar do fundo da panela; não deixar grudar.", min: 10 },
+      { t: "Desligar, passar para um recipiente limpo e levar à geladeira por 1 hora ou até firmar." }
+    ]
+  },
+  {
+    titulo: "Torta trufada de maçã com cacau",
+    categoria: "doce",
+    fonte: "Instagram @nogueira.receitas (receita enviada por print)",
+    ingredientes: [
+      "3 maçãs cozidas e ainda quentes (sem casca)",
+      "3 colheres de sopa de cacau 100%",
+      "200 ml de leite de coco",
+      "1 sachê de gelatina sem sabor (12 g)",
+      "50 g de chocolate amargo 70% ou mais, derretido"
+    ],
+    obs: ["Receita enviada por foto. Rendimento e tempo de preparo não informados.", "Sem glúten: conferir o rótulo da gelatina e do chocolate.", "Calorias (estimativa, não consta na fonte): cerca de 950 kcal no total (faixa 900 a 1.000). Supõe maçãs de ~150 g sem casca (~250 kcal), cacau em pó ~18 g (~40), leite de coco 200 ml (~300, varia com a marca), gelatina 12 g (~40) e chocolate 70% 50 g (~280). Rendimento não informado, então sem valor por porção."],
+    passos: [
+      { t: "Bater no liquidificador as maçãs ainda quentes, o cacau, o leite de coco e a gelatina até virar um creme escuro, liso e brilhante." },
+      { t: "Despejar numa travessa e alisar a superfície." },
+      { t: "Cobrir com o chocolate amargo derretido numa camada fina." },
+      { t: "Levar à geladeira por 2 horas, até firmar.", min: 120 },
+      { t: "Quebrar a casquinha com a colher e servir gelada." }
+    ]
+  },
+  {
+    titulo: "Escondidinho de frango desfiado",
+    fonte: "Receitas Globo, \"Escondidinho de frango\": https://receitas.globo.com/tipos-de-prato/aves/escondidinho-de-frango-503e5f7c4d38855500000043.ghtml",
+    ingredientes: [
+      "Purê: 1 kg de batata cozida e amassada, 1/3 de xícara de chá de leite, 1 colher de sopa de manteiga, 1 colher de chá de sal",
+      "Recheio: azeite a gosto, 1/2 cebola picada, 1 peito de frango desfiado, 1 lata de milho, 1 lata de ervilha, azeitona sem caroço picada a gosto, 1 xícara de chá de molho de tomate, cheiro-verde a gosto",
+      "Montagem: 200 g de presunto picado, 300 g de mussarela picada, queijo parmesão ralado a gosto"
+    ],
+    obs: ["Rende 10 porções. Tempo: cerca de 1h.", "Sem glúten: conferir o rótulo do presunto (pode ter contaminação com glúten) ou trocar por mais queijo.", "Calorias (estimativa): cerca de 235 kcal por porção (rende 10), sem o frango, mais cerca de 12 kcal por porção a cada 100 g de peito cru usado (TACO: 119 kcal/100 g). O peso do peito não está informado, então o total com frango fica pendente. Base TACO, supondo 170 g de milho e 100 g de ervilha drenados e presunto com capa de gordura; molho de tomate (1 xícara, 240 g) por valor típico de rótulo."],
+    passos: [
+      { t: "Purê: levar tudo ao fogo mexendo até ficar homogêneo." },
+      { t: "Recheio: dourar a cebola no azeite, juntar o frango, o milho, a ervilha, a azeitona e o molho de tomate, refogar e finalizar com cheiro-verde." },
+      { t: "Montagem: untar um refratário com manteiga, colocar metade do purê, espalhar o recheio, o presunto e a mussarela, finalizar com parmesão e assar em forno preaquecido a 200 °C por 20 minutos." }
+    ]
+  },
+  {
+    titulo: "Estrogonofe de frango em cubinhos (versão saudável do livro do freezer)",
+    fonte: "Livro Refeições Saudáveis para Congelar, de Patrícia Stênico, pág. 91. Lote enviado pela Val em 28/11/2026.",
+    ingredientes: [
+      "600 g de frango em cubos para strogonoff",
+      "100 g de champignon fatiado em conserva",
+      "2 colheres (sopa) de azeite de oliva extravirgem",
+      "1 cebola grande em cubos ou ralada",
+      "3 dentes de alho amassados",
+      "1 colher (sopa) de ketchup",
+      "1 colher (chá) de mostarda",
+      "1 xícara (chá) de molho de tomates assados",
+      "1 inhame cozido (aproximadamente 120 g)",
+      "1 colher (chá) de sal marinho integral",
+      "Pimenta-do-reino a gosto"
+    ],
+    obs: ["Rende 4 porções. Selos do livro: Zero Glúten e Zero Lactose.", "Conservação (prazos do livro, sem verificação independente): geladeira 3 dias, freezer 3 meses.", "Nota do livro: na lista de ingredientes o livro cita 1 xícara de molho de tomates assados e, no preparo, 1 xícara e meia; as duas quantidades foram mantidas como estão no livro.", "Sem glúten (nota da casa, não está no livro): conferir os rótulos do ketchup, da mostarda e do champignon em conserva."],
+    passos: [
+      { t: "Molho rosê funcional: cozinhar 1 inhame médio na panela de pressão por 15 minutos, ou em panela comum por 30 a 40 minutos. Descascar e cortar em cubos. Reservar." },
+      { t: "No liquidificador, bater 1 xícara e meia (chá) de molho de tomates assados com o inhame cozido em cubos. Se necessário, adicionar 20 a 30 ml de água para uma textura mais cremosa. Reservar o molho rosê." },
+      { t: "Em uma frigideira grande, colocar o azeite e refogar a cebola e o alho." },
+      { t: "Adicionar os cubos de frango, temperar com sal e pimenta-do-reino e grelhar em fogo alto até dourarem bem." },
+      { t: "Adicionar o champignon fatiado, o ketchup e a mostarda." },
+      { t: "Adicionar o molho rosê preparado, incorporar bem mexendo delicadamente e acertar o sal, se necessário." }
+    ]
+  },
+  {
+    titulo: "Farofinha de brócolis",
+    fonte: "Livro Refeições Saudáveis para Congelar, de Patrícia Stênico, pág. 61. Lote enviado pela Val em 28/11/2026.",
+    ingredientes: [
+      "2 brócolis ninja (800 g)",
+      "2 colheres (sopa) de azeite de oliva extravirgem (26 g)",
+      "1 colher (sopa) de pasta de alho (15 g)",
+      "1 colher (chá) de sal (5 g)",
+      "Pimenta-do-reino a gosto"
+    ],
+    obs: ["Cerca de 750 g; porção sugerida 150 g. Selos do livro: Zero Glúten e Zero Lactose.", "Conservação (prazos do livro, sem verificação independente): geladeira 3 dias, freezer 3 meses."],
+    passos: [
+      { t: "Higienizar os brócolis, cortar em buquês e bater aos poucos no processador (ou picar com faca)." },
+      { t: "Em uma frigideira grande, aquecer o azeite, refogar a pasta de alho até dourar, juntar o brócolis picadinho, o sal e a pimenta-do-reino." },
+      { t: "Misturar e tampar a panela por cerca de 3 a 4 minutos. Pronto para servir ou congelar em marmitinhas." }
+    ]
+  },
+  {
+    titulo: "Filé ao molho de mostarda",
+    fonte: "Livro Refeições Saudáveis para Congelar, de Patrícia Stênico, pág. 68. Lote enviado pela Val em 28/11/2026.",
+    ingredientes: [
+      "600 g de filé mignon",
+      "1 colher (sobremesa) de azeite de oliva extravirgem",
+      "1 colher (sobremesa) rasa de manteiga com sal",
+      "Ramos de tomilho ou alecrim (opcional)",
+      "100 ml de vinho branco seco",
+      "1 colher (sopa) de mostarda Dijon",
+      "1 colher (sopa) de mostarda amarela",
+      "1/2 caixinha de creme de leite (100 g)",
+      "1 colher (chá) de sal marinho",
+      "Pimenta-do-reino a gosto"
+    ],
+    obs: ["Rende 6 porções; porção sugerida 100 g. Selo do livro: Zero Glúten.", "Conservação (prazos do livro, sem verificação independente): geladeira 3 dias, freezer 3 meses.", "Sem glúten (nota da casa, não está no livro): conferir os rótulos das mostardas (Dijon e amarela)."],
+    passos: [
+      { t: "Temperar os bifes com sal e pimenta-do-reino dos dois lados." },
+      { t: "Com um fio de azeite na frigideira bem quente, dourar os bifes dos dois lados." },
+      { t: "Colocar a manteiga e o tomilho na frigideira e ir regando a manteiga por cima dos bifes." },
+      { t: "Retirar os bifes e reservar." },
+      { t: "Na mesma frigideira, colocar o vinho e as mostardas e misturar." },
+      { t: "Juntar o creme de leite, misturar bem e ajustar o tempero." },
+      { t: "Voltar os bifes ao molho de mostarda. Montar marmitas com os bifes e adicionar o molho sobre eles." }
+    ]
+  },
+  {
+    titulo: "Filé mignon com crosta de castanhas e ervas",
+    ingredientes: [
+      "1,2 kg de filé mignon",
+      "Azeite",
+      "Sal",
+      "Pimenta",
+      "2 colheres de sopa de manteiga",
+      "1/2 xícara de farinha de arroz (no lugar da farinha de rosca)",
+      "1/2 xícara de castanhas trituradas",
+      "1 colher de sopa de tempero verde",
+      "1/2 colher de sopa de orégano",
+      "1/2 colher de sopa de alecrim"
+    ],
+    obs: ["Sem glúten: a troca por farinha de arroz já está incorporada nesta versão.", "Calorias (estimativa, base TACO): cerca de 2.550 kcal no total, sem o azeite (quantidade não informada). Supõe manteiga 2 colheres = 25 g, 1/2 xícara de farinha de arroz = 75 g e 1/2 xícara de castanhas trituradas = 65 g (como castanha-de-caju). Rendimento não informado, então sem valor por porção."],
+    passos: [
+      { t: "Selar o filé." },
+      { t: "Cobrir com a pasta de manteiga + castanhas + ervas." },
+      { t: "Assar a 200 °C (15-30 min conforme o ponto)." },
+      { t: "Descansar 10 min antes de fatiar.", min: 10 }
+    ]
+  },
+  {
+    titulo: "Fraldinha com crosta de queijo e alho",
+    fonte: "Receita do chef Rhander Dornelles, a partir da foto enviada pela Val. O líquido (1 xícara de água), o tempo de 30 min após pegar pressão e o momento da pasta foram informados pela Val, não pelo chef.",
+    ingredientes: [
+      "1 peça de fraldinha",
+      "1 cebola grande em rodelas",
+      "sal grosso",
+      "1 colher de manteiga",
+      "1 xícara de água (medida informada pela Val; respeitar o líquido mínimo e as instruções do fabricante da panela de pressão)",
+      "Crosta: 100 g de mussarela ralada, 1 colher de manteiga em ponto de pasta, 2 colheres rasas de farinha de rosca (contém glúten, ver observação), 5 dentes de alho triturados ou amassados"
+    ],
+    obs: ["Sem glúten: troca proposta e ainda não testada, farinha de arroz no lugar da farinha de rosca. Textura e rendimento da crosta podem variar.", "Panela de pressão: seguir o líquido mínimo e as instruções do fabricante.", "Calorias (estimativa, base TACO): a crosta, a cebola e as manteigas somam cerca de 650 kcal, sem a carne (mussarela 100 g, farinha de rosca 2 colheres rasas = 16 g, 2 colheres de manteiga de 12 g, cebola grande de 150 g). O peso da peça de fraldinha não está informado, então o cálculo do total e por porção fica pendente."],
+    passos: [
+      { t: "Temperar a fraldinha com sal grosso dos dois lados e selar dos dois lados na panela de pressão bem quente." },
+      { t: "Fazer uma cama com as rodelas de cebola, voltar a carne, adicionar 1 colher de manteiga e 1 xícara de água e tampar." },
+      { t: "Cozinhar por 30 minutos, contados depois que a panela pegar pressão.", min: 30 },
+      { t: "Para a crosta, juntar mussarela, manteiga, farinha de rosca e alho numa vasilha e misturar até ficar homogêneo." },
+      { t: "Colocar a carne numa travessa ou assadeira, despejar o caldo que se formou na panela com a cebola e espalhar a pasta por cima da carne (depois do cozimento na pressão e antes do forno)." },
+      { t: "Levar ao forno a 200 °C por cerca de 15 min (pode variar de forno para forno), só para dourar e ficar crocante por fora e macia por dentro." }
+    ]
+  },
+  {
+    titulo: "Frango ao creme de milho",
+    fonte: "Livro Refeições Saudáveis para Congelar, de Patrícia Stênico, pág. 82. Lote enviado pela Val em 28/11/2026.",
+    ingredientes: [
+      "Creme de milho:",
+      "1 lata de milho drenada, sem o líquido",
+      "1 xícara (chá) de leite integral (240 ml)",
+      "Sal marinho a gosto",
+      "Refogado:",
+      "Frango em cubos (600 g)",
+      "Pimenta-do-reino",
+      "Sal marinho a gosto",
+      "1/2 colher (sobremesa) rasa de manteiga",
+      "1/2 cebola ralada",
+      "Cheiro verde a gosto"
+    ],
+    obs: ["Rende 4 porções. Selo do livro: Zero Glúten.", "Conservação (prazos do livro, sem verificação independente): geladeira 3 dias, freezer 3 meses."],
+    passos: [
+      { t: "Bater o leite com o milho e uma pitada de sal no liquidificador. Reservar." },
+      { t: "Na frigideira, dourar o frango na manteiga e temperar com sal e pimenta-do-reino." },
+      { t: "Quando o frango estiver bem dourado, juntar a cebola ralada." },
+      { t: "Adicionar o creme de milho reservado e misturar bem até incorporar os sabores." },
+      { t: "Finalizar com cheiro verde picado. Pronto para servir." }
+    ]
+  },
+  {
+    titulo: "Frango ao molho de mostarda e ervas (assado)",
+    fonte: "ReceitaHub, \"Frango assado com mostarda e ervas\": https://receitahub.com.br/receita/frango-forno-mostarda-ervas",
+    ingredientes: [
+      "4 peitos de frango sem pele",
+      "3 colheres de sopa de mostarda Dijon",
+      "2 dentes de alho picados",
+      "1 colher de sopa de azeite",
+      "1 colher de chá de ervas secas (alecrim e tomilho)",
+      "2 colheres de sopa de suco de limão",
+      "1/2 colher de chá de sal",
+      "1/4 colher de chá de pimenta-do-reino moída",
+      "1/2 colher de chá de páprica doce"
+    ],
+    obs: ["Sem glúten: conferir o rótulo da mostarda Dijon.", "Calorias (estimativa): o molho (mostarda, azeite, limão) soma cerca de 150 kcal no total (azeite 1 colher = 12 g; mostarda por valor típico de rótulo). O frango não tem peso informado: some 119 kcal a cada 100 g de peito cru (TACO). O cálculo por peito fica pendente do peso dos peitos; como exemplo, um peito de 180 g cru tem cerca de 215 kcal."],
+    passos: [
+      { t: "Misturar a mostarda, o alho, o azeite, as ervas, o limão e os temperos; espalhar sobre os peitos e deixar marinar por pelo menos 15 minutos." },
+      { t: "Assar em assadeira untada a 200 °C por cerca de 25 minutos; regar com o molho que se formou e deixar descansar 5 minutos antes de fatiar." }
+    ]
+  },
+  {
+    titulo: "Frango com molho de queijo (4 queijos)",
+    fonte: "TudoGostoso, \"Filé de frango ao molho 4 queijos\", receita de Alexandre: https://www.tudogostoso.com.br/receita/98320-file-de-frango-ao-molho-4-queijos.html",
+    ingredientes: [
+      "1 peito de frango sem pele e sem osso",
+      "2 colheres de sopa de manteiga sem sal",
+      "3 dentes de alho moídos",
+      "1/2 litro de creme de leite",
+      "1/2 litro de leite integral",
+      "250 g de parmesão ralado (a fonte indica faixa azul)",
+      "150 g de mussarela ralada",
+      "150 g de requeijão (a fonte indica catupiry)",
+      "150 g de provolone ralado",
+      "1 pitada de sal",
+      "1 pitada de pimenta-do-reino"
+    ],
+    obs: ["Rende 4 porções. Tempo: cerca de 30 min.", "Sem glúten: o molho não leva farinha, engrossa com os queijos. Conferir os rótulos do creme de leite e do requeijão.", "Calorias (estimativa): cerca de 1.035 kcal por porção (rende 4) sem o frango, mais cerca de 30 kcal por porção a cada 100 g de peito cru usado (TACO: 119 kcal/100 g). O peso do peito não está informado, então o total com frango fica pendente. Base TACO, supondo creme de leite 1/2 L = 500 g; leite integral por valor de rótulo (60 kcal/100 ml); provolone calculado como queijo prato (aproximação)."],
+    passos: [
+      { t: "Levar o creme de leite e o leite para ferver em fogo alto, numa panela alta." },
+      { t: "Ao levantar fervura, abaixar o fogo e juntar os queijos aos poucos — primeiro o requeijão, depois a mussarela e o provolone — mexendo até dissolverem por completo." },
+      { t: "Finalizar com o parmesão, até o molho ficar bem grosso." },
+      { t: "Temperar os filés com sal, pimenta e alho e deixar 10 a 15 minutos pegando gosto." },
+      { t: "Fritar o frango na manteiga, juntar o molho e deixar cozinhar por uns 5 minutos." }
+    ]
+  },
+  {
+    titulo: "Frango com mostarda e bacon",
+    fonte: "Livro Refeições Saudáveis para Congelar, de Patrícia Stênico, pág. 84. Lote enviado pela Val em 28/11/2026.",
+    ingredientes: [
+      "2 fatias de bacon (20 g)",
+      "2 bifes de frango (150 g cada)",
+      "Sal marinho",
+      "Pimenta-do-reino a gosto",
+      "1/2 cebola picadinha",
+      "1 colher (sopa) de mostarda Dijon ou mostarda amarela",
+      "400 ml de caldo de frango ou de legumes (o livro sugere aproveitar e congelar o caldo de quando cozinha peito de frango com cebola e cenoura)"
+    ],
+    obs: ["Rende 2 porções. Selos do livro: Zero Glúten e Zero Lactose.", "Conservação (prazos do livro, sem verificação independente): geladeira 3 dias, freezer 3 meses.", "Sem glúten (nota da casa, não está no livro): conferir os rótulos do bacon, da mostarda e do caldo, se industrializado."],
+    passos: [
+      { t: "Fritar o bacon em uma frigideira e reservar." },
+      { t: "Grelhar os peitos de frango na mesma frigideira, temperando com sal e pimenta dos dois lados. Reservar." },
+      { t: "Na mesma frigideira, juntar a cebola picada com a mostarda e o caldo de frango ou água. Misturar até encorpar." },
+      { t: "Juntar o frango grelhado, abaixar o fogo e tampar por 3 a 5 minutos. Abrir a tampa e finalizar com o bacon crocante." },
+      { t: "Pronto para servir ou congelar." }
+    ]
+  },
+  {
+    titulo: "Frango cremoso ao molho curry (versão do livro do freezer)",
+    fonte: "Livro Refeições Saudáveis para Congelar, de Patrícia Stênico, pág. 78. Lote enviado pela Val em 28/11/2026.",
+    ingredientes: [
+      "1 colher (sopa) de azeite de oliva",
+      "500 g de peito de frango em cubos",
+      "1 cebola pequena picadinha",
+      "3 dentes de alho amassados",
+      "1 colher (chá) cheia de curry",
+      "150 ml de água",
+      "1 abobrinha italiana em cubinhos",
+      "200 ml de leite de coco",
+      "Sal marinho a gosto",
+      "Pimenta-do-reino"
+    ],
+    obs: ["Rende 3 porções. Selos do livro: Zero Glúten e Zero Lactose.", "Conservação (prazos do livro, sem verificação independente): geladeira 3 dias, freezer 3 meses."],
+    passos: [
+      { t: "Temperar o frango em cubos com todos os ingredientes, exceto o leite de coco e a cebola." },
+      { t: "Em uma frigideira, refogar a cebola em um fio de azeite e juntar os cubos de frango temperados, grelhando bem por 10 a 15 minutos." },
+      { t: "Ir adicionando água aos poucos, 50 ml por vez, sem ultrapassar 150 ml, para o frango ficar macio e bem cozido, sem excesso de líquido." },
+      { t: "Quando o frango estiver bem dourado, acrescentar a abobrinha e refogar por cerca de 2 minutos." },
+      { t: "Juntar o leite de coco e ajustar o sal, se necessário." },
+      { t: "Deixar encorpar por cerca de 3 minutos." },
+      { t: "Pronto para servir ou congelar." }
+    ]
+  },
+  {
+    titulo: "Frango desfiado da nutri",
+    fonte: "Livro Refeições Saudáveis para Congelar, de Patrícia Stênico, pág. 42. Lote enviado pela Val em 28/11/2026.",
+    ingredientes: [
+      "1,5 kg de peito de frango em cubos grandes",
+      "2 colheres (sopa) de azeite de oliva extravirgem (26 g)",
+      "1 colher (sopa) de pasta de alho (15 g)",
+      "2 cebolas em cubinhos (220 g)",
+      "1 lata de tomate pelado ou tomates italianos (240 g)",
+      "2 colheres (chá) de sal",
+      "Pimenta-do-reino a gosto",
+      "Água fervendo: quantidade suficiente para cobrir o frango, nivelando com os cubos"
+    ],
+    obs: ["Cerca de 1,3 kg; porção sugerida 100 g. Selos do livro: Zero Glúten e Zero Lactose.", "Conservação (prazos do livro, sem verificação independente): geladeira 3 dias, freezer 3 meses.", "Onde usar, segundo o livro: patês, recheios de sanduíches, tortas, tapioca, omelete, panqueca, escondidinho e fricassê."],
+    passos: [
+      { t: "Em uma panela de pressão, refogar a cebola e o alho no azeite." },
+      { t: "Após dourarem, juntar o frango em cubos grandes e selar bem: quanto mais selados e dourados, mais saboroso." },
+      { t: "Adicionar o sal, a pimenta-do-reino e temperos da sua preferência (a autora usa páprica e mix de ervas desidratadas)." },
+      { t: "Juntar os tomates pelados ou os tomates cortados ao meio." },
+      { t: "Juntar a água até nivelar os cubos de frango. Tampar a panela." },
+      { t: "Ao pegar pressão, abaixar o fogo e marcar 15 minutos.", min: 15 },
+      { t: "Desligar o fogo e, ao sair a pressão, abrir a tampa e mexer o frango com um fuê ou um garfo até desfiar por completo." }
+    ]
+  },
+  {
+    titulo: "Frango grelhado ao molho branco sem glúten",
+    fonte: "Livro Refeições Saudáveis para Congelar, de Patrícia Stênico, pág. 83. Lote enviado pela Val em 28/11/2026.",
+    ingredientes: [
+      "6 bifes de filé de frango (120 g por bife, 720 g)",
+      "1 colher (sobremesa) de azeite de oliva",
+      "Sal marinho a gosto",
+      "Pimenta-do-reino a gosto",
+      "Bechamel (molho branco) sem glúten:",
+      "1 colher (sopa) de manteiga (30 g)",
+      "1 colher (sopa) de farinha de arroz (10 g)",
+      "500 ml de leite integral gelado",
+      "Noz-moscada ralada na hora",
+      "Sal marinho a gosto"
+    ],
+    obs: ["Rende 6 porções. Selo do livro: Zero Glúten.", "Conservação (prazos do livro, sem verificação independente): geladeira 3 dias, freezer 3 meses.", "Nota do livro: este bechamel sem glúten serve de base para creme de milho, creme de espinafre, molho de queijos e molho branco com tomate seco."],
+    passos: [
+      { t: "Temperar os filés de frango com sal e pimenta-do-reino dos dois lados e deixar descansar por cerca de 10 minutos." },
+      { t: "Em uma frigideira bem quente, aquecer o azeite e grelhar os filés por 2 a 3 minutos de cada lado. Depois abaixar o fogo, tampar e deixar cozinhar por mais 3 a 5 minutos. Reservar." },
+      { t: "Bechamel sem glúten: na mesma frigideira, sem os filés, adicionar a manteiga e, assim que derreter, juntar a farinha de arroz." },
+      { t: "Misturar com um fuê." },
+      { t: "Adicionar metade do leite e mexer sem parar. Quando começar a encorpar, acrescentar o restante do leite, ainda mexendo." },
+      { t: "Quando o molho estiver engrossado, ralar a noz-moscada e ajustar o sal." },
+      { t: "Voltar os filés para a frigideira ou montar as marmitinhas com o frango grelhado coberto com o molho branco." }
+    ]
+  },
+  {
+    titulo: "Frango suculento com brócolis",
+    fonte: "Livro Refeições Saudáveis para Congelar, de Patrícia Stênico, pág. 85. Lote enviado pela Val em 28/11/2026.",
+    ingredientes: [
+      "800 g de peito de frango em tiras",
+      "100 ml de shoyu light",
+      "1 colher (sopa) de amido de milho",
+      "1 colher (chá) de páprica defumada",
+      "Opcional: 1 colher (chá) de pimenta tabasco",
+      "Opcional: 1 pitada de gengibre em pó",
+      "1 cabeça de brócolis picado (350 g)",
+      "Ingredientes do molho:",
+      "Suco de 1 limão",
+      "100 ml de água",
+      "4 colheres (sopa) de shoyu light",
+      "1 colher (sopa) de amido de milho",
+      "Opcional: 1 pitada de pimenta calabresa"
+    ],
+    obs: ["Rende 7 porções. Selos do livro: Zero Glúten e Zero Lactose.", "Conservação (prazos do livro, sem verificação independente): geladeira 3 dias, freezer 3 meses.", "Sem glúten (nota da casa, não está no livro): o livro usa shoyu comum, que contém glúten; na casa, usar shoyu sem glúten na mesma quantidade."],
+    passos: [
+      { t: "Em uma tigela, misturar o frango com o shoyu, o amido de milho, a páprica defumada e, se desejar, a pimenta tabasco e o gengibre em pó. Levar à geladeira por 30 minutos." },
+      { t: "Em um recipiente, misturar o suco de limão, a água, o shoyu light, o amido de milho e, se desejar, a pimenta calabresa. Reservar." },
+      { t: "Aquecer um fio de azeite em uma frigideira bem quente. Adicionar o frango em tiras e grelhar bem dos dois lados. Reservar." },
+      { t: "Na mesma frigideira, colocar o brócolis cru picado, adicionar cerca de 100 ml de água, tampar e cozinhar por 2 minutos." },
+      { t: "Voltar o frango para a frigideira, adicionar o molho reservado e misturar bem. Tampar e cozinhar por mais 2 minutos, até o molho encorpar levemente." },
+      { t: "Pronto para servir. Se desejar, porcionar em marmitinhas e congelar." }
+    ]
+  },
+  {
+    titulo: "Fricassê de frango",
+    fonte: "TudoGostoso, receita de Kenia Tavares: https://amp.tudogostoso.com.br/receita/10254-fricasse-de-frango.html",
+    ingredientes: [
+      "1 lata de creme de leite",
+      "1 lata de milho verde",
+      "1 copo de requeijão cremoso",
+      "100 g de azeitona sem caroço",
+      "2 peitos de frango desfiados",
+      "200 g de mussarela fatiada",
+      "100 g de batata palha",
+      "1 xícara de água",
+      "1 pitada de sal"
+    ],
+    obs: ["Rende 5 porções.", "Sem glúten: conferir o rótulo da batata palha (pode ter contaminação com glúten) ou servir sem.", "Calorias (estimativa): cálculo por porção pendente (rende 5), porque faltam o peso dos 2 peitos, da lata de creme de leite, da lata de milho e do copo de requeijão. Partes com peso informado: mussarela 200 g (~660 kcal), azeitona 100 g (~137 kcal) e batata palha 100 g (~540 kcal, valor típico de rótulo). Referências por 100 g (TACO): peito cru 119, creme de leite 222, requeijão cremoso 257, milho enlatado drenado 98 kcal."],
+    passos: [
+      { t: "Bater no liquidificador o milho, o requeijão, o creme de leite e a água." },
+      { t: "Refogar esse creme com o frango desfiado, as azeitonas e o sal até engrossar." },
+      { t: "Colocar numa assadeira, cobrir com a mussarela e espalhar a batata palha por cima." },
+      { t: "Levar ao forno até borbulhar." },
+      { t: "Servir com arroz branco." }
+    ]
+  },
+  {
+    titulo: "Galinhada cremosa",
+    fonte: "Livro Refeições Saudáveis para Congelar, de Patrícia Stênico, pág. 109. Lote enviado pela Val em 28/11/2026.",
+    ingredientes: [
+      "1 colher (sopa) de azeite",
+      "400 g de frango em cubinhos",
+      "100 g de bacon em cubinhos",
+      "1 cebola roxa em cubinhos",
+      "2 colheres (chá) de sal",
+      "Pimenta-do-reino a gosto",
+      "1 colher (sobremesa) de cebola em pó",
+      "2 colheres (sopa) de páprica defumada",
+      "1 e 1/2 xícara (chá) de arroz branco cru",
+      "4 xícaras de caldo de legumes ou água",
+      "3 colheres (sopa) de cebolinha ou salsinha",
+      "Opcional: 50 g de muçarela ralada para finalizar"
+    ],
+    obs: ["Rende 5 porções. Selo do livro: Zero Glúten.", "Conservação (prazos do livro, sem verificação independente): geladeira 3 dias, freezer 3 meses.", "Sem glúten (nota da casa, não está no livro): conferir os rótulos do bacon e do caldo de legumes, se industrializado."],
+    passos: [
+      { t: "Em uma panela pequena, aquecer o caldo de legumes em fogo baixo." },
+      { t: "Em uma frigideira ou panela grande, adicionar o azeite e juntar o bacon em cubinhos com o frango em cubinhos." },
+      { t: "Adicionar os temperos (sal, pimenta-do-reino, cebola em pó e páprica defumada ou picante) e fritar bem, por cerca de 10 minutos." },
+      { t: "Juntar a cebola picada e refogar por mais 5 minutos." },
+      { t: "Juntar o arroz branco cru, mexer bem e adicionar metade do caldo de legumes. Tampar a frigideira e abaixar o fogo, abrindo de vez em quando para mexer." },
+      { t: "Quando a água começar a secar, juntar o restante do caldo e tampar novamente." },
+      { t: "Quando o arroz estiver cozido, abrir a tampa, juntar a cebolinha e mexer." },
+      { t: "Finalizar com muçarela ralada. Pronto para servir." }
+    ]
+  },
+  {
+    titulo: "Legumes assados com azeite de oliva e especiarias",
+    fonte: "Livro Refeições Saudáveis para Congelar, de Patrícia Stênico, pág. 58. Lote enviado pela Val em 28/11/2026.",
+    ingredientes: [
+      "1 abobrinha italiana em cubos (250 g)",
+      "2 cenouras em rodelas finas de 0,5 cm (200 g)",
+      "2 cebolas roxas em cubos (200 g)",
+      "200 g de vagem cortada em três partes",
+      "3 dentes de alho inteiros (cerca de 9 g)",
+      "2 colheres (sopa) de azeite de oliva extravirgem (26 g)",
+      "1 colher (chá) de sal",
+      "1 colher (sobremesa) de chimichurri ou mix de ervas desidratadas",
+      "1 colher (sobremesa) de páprica defumada"
+    ],
+    obs: ["Cerca de 700 g; porção sugerida 140 g. Selos do livro: Zero Glúten e Zero Lactose.", "Conservação (prazos do livro, sem verificação independente): geladeira 3 dias, freezer 3 meses."],
+    passos: [
+      { t: "Lavar e cortar os legumes, descascar os dentes de alho, a cebola e a cenoura. Levar todos os ingredientes a uma assadeira grande." },
+      { t: "Temperar com sal, chimichurri, páprica e o alho, regar com azeite e misturar muito bem." },
+      { t: "Levar a forno preaquecido a 180 °C por 40 a 50 minutos, mexendo na metade do tempo." },
+      { t: "Aguardar esfriar, porcionar e congelar." }
+    ]
+  },
+  {
+    titulo: "Lentilha",
+    fonte: "TudoGostoso, receita de Giggia: https://www.tudogostoso.com.br/receita/32418-lentilha.html",
+    ingredientes: [
+      "2 colheres de sopa de bacon picado",
+      "1/2 linguiça calabresa grossa picada",
+      "1 cebola média picada",
+      "3 dentes de alho grandes picados",
+      "1 cenoura picada",
+      "2 xícaras de lentilha",
+      "5 xícaras de água",
+      "2 folhas de louro",
+      "Sal a gosto",
+      "Óleo de girassol"
+    ],
+    obs: ["Rende bastante (a fonte indica 20 porções). Tempo: cerca de 20 min.", "Sem glúten: conferir o rótulo da calabresa (sem glúten).", "Calorias (estimativa): cerca de 1.900 kcal no total, supondo 2 xícaras de lentilha crua = 380 g (TACO 339 kcal/100 g), 100 g de calabresa e 20 g de bacon (valores típicos de rótulo, não TACO) e 15 g de óleo. A fonte indica 20 porções, o que daria uns 95 kcal cada (porção pequena)."],
+    passos: [
+      { t: "Aquecer o óleo na panela de pressão, dourar o bacon e a calabresa, acrescentar cebola e alho e refogar." },
+      { t: "Juntar lentilha, cenoura, água e louro, tampar e cozinhar 5 min após o início do chiado.", min: 5 },
+      { t: "Tirar a pressão, abrir, acertar o sal e cozinhar mais 1 min." }
+    ]
+  },
+  {
+    titulo: "Maminha na panela de pressão",
+    ingredientes: [
+      "1 peça de maminha (~730 g)",
+      "1 pimentão vermelho",
+      "1 cebola",
+      "2 dentes de alho",
+      "1 colher de sopa de extrato de tomate",
+      "2 colheres de sopa de molho inglês (conferir rótulo sem glúten)",
+      "2 colheres de sopa de vinagre de vinho branco",
+      "1 xícara de água",
+      "2 colheres de sopa de azeite",
+      "2 colheres de chá de amido de milho",
+      "1 colher de chá de páprica",
+      "3 ramos de alecrim",
+      "Sal e pimenta-do-reino a gosto"
+    ],
+    obs: ["Sem glúten: conferir o rótulo do molho inglês.", "Calorias (estimativa, base TACO): cerca de 1.460 kcal no total (maminha crua 730 g, azeite 2 colheres = 24 g); extrato de tomate e molho inglês por valores típicos. Rendimento não informado, então sem valor por porção."],
+    passos: [
+      { t: "Temperar a maminha com a páprica, 1 colher de chá de sal e pimenta, e deixar fora da geladeira enquanto prepara o resto." },
+      { t: "Cortar a cebola em meias-luas finas, o pimentão em cubos de 0,5 cm e picar o alho." },
+      { t: "Na panela de pressão aberta, em fogo médio, dourar a maminha no azeite por cerca de 4 min de cada lado e reservar." },
+      { t: "Na mesma panela, refogar cebola, pimentão, alho, extrato de tomate e molho inglês com uma pitada de sal por 1 min." },
+      { t: "Juntar o vinagre e a água, raspando o fundo da panela, e acrescentar o alecrim debulhado." },
+      { t: "Voltar a carne, fechar e, quando apitar, cozinhar por 40 min em fogo baixo.", min: 40 },
+      { t: "Deixar a pressão sair sozinha antes de abrir." },
+      { t: "Tirar a carne, dissolver o amido em 2 colheres de sopa do caldo, juntar ao molho e mexer por cerca de 2 min em fogo médio até engrossar levemente.", min: 2 },
+      { t: "Fatiar a carne e servir com o molho." }
+    ]
+  },
+  {
+    titulo: "Mix de legumes perfeito para marmitinhas",
+    fonte: "Livro Refeições Saudáveis para Congelar, de Patrícia Stênico, pág. 59. Lote enviado pela Val em 28/11/2026.",
+    ingredientes: [
+      "2 colheres (sobremesa) de azeite de oliva extravirgem (26 g)",
+      "1 colher (sopa) de pasta de alho (15 g)",
+      "Abobrinha Paulista em cubos pequenos (250 g)",
+      "1 abobrinha italiana em cubos pequenos (250 g)",
+      "2 cenouras em cubos pequenos (200 g)",
+      "1 chuchu em cubos pequenos (230 g)",
+      "1 colher (chá) de sal (5 g)",
+      "Pimenta-do-reino a gosto",
+      "Opcional: uma pitada de ervas de Provença desidratadas"
+    ],
+    obs: ["Cerca de 1 kg; porção sugerida 200 g. Selos do livro: Zero Glúten e Zero Lactose.", "Conservação (prazos do livro, sem verificação independente): geladeira 3 dias, freezer 3 meses.", "Nota do livro: este mix é coringa para marmitinhas; a sugestão é variar os legumes a cada preparo."],
+    passos: [
+      { t: "Lavar e cortar os legumes em cubinhos bem pequenos (descascar apenas as cenouras e o chuchu). Reservar." },
+      { t: "Em uma frigideira grande, adicionar o azeite e juntar a pasta de alho." },
+      { t: "Após o alho refogar, juntar os legumes, abaixar o fogo e tampar a frigideira." },
+      { t: "Abrir a frigideira de 2 em 2 minutos e mexer." },
+      { t: "Não adicionar água: a água prejudica o congelamento e a textura dos legumes." },
+      { t: "Após cerca de 8 minutos os legumes estarão prontos." },
+      { t: "A ideia é que fiquem al dente, para ficarem sem acúmulo de água depois do descongelamento." }
+    ]
+  },
+  {
+    titulo: "Mousseline de mandioquinha com batata",
+    fonte: "Livro Refeições Saudáveis para Congelar, de Patrícia Stênico, pág. 47. Lote enviado pela Val em 28/11/2026.",
+    ingredientes: [
+      "500 g de mandioquinha",
+      "500 g de batata",
+      "1 colher (sopa) de azeite de oliva extravirgem (13 g)",
+      "1 colher (chá) cheia de pastinha de alho (5 g)",
+      "1 colher (chá) de sal"
+    ],
+    obs: ["Cerca de 900 g; porção sugerida 100 g. Selos do livro: Zero Glúten e Zero Lactose.", "Conservação (prazos do livro, sem verificação independente): geladeira 3 dias, freezer 3 meses."],
+    passos: [
+      { t: "Lavar e descascar as mandioquinhas e as batatas. Colocar em panelas diferentes (a mandioquinha cozinha mais rápido), cobrir com água e cozinhar até ficarem macias." },
+      { t: "Passar por uma peneira ou amassar muito bem com um garfo ou amassador de batatas." },
+      { t: "Em uma panela, aquecer um fio de azeite, juntar a pasta de alho, a mandioquinha e a batata amassadas e mexer bem." },
+      { t: "A textura fica extremamente cremosa, sem precisar de leite ou creme de leite." }
+    ]
+  },
+  {
+    titulo: "Nuggets de frango saudável",
+    fonte: "Livro Refeições Saudáveis para Congelar, de Patrícia Stênico, pág. 88. Lote enviado pela Val em 28/11/2026.",
+    ingredientes: [
+      "1 kg de peito de frango cru",
+      "1 e 1/2 colher (chá) de sal marinho",
+      "2 colheres (chá) de páprica defumada",
+      "1 colher (chá) de alho em pó",
+      "Pimenta-do-reino a gosto",
+      "100 g de parmesão ralado",
+      "30 g de farinha de rosca sem glúten (adaptação da casa, aprovada pela Val em 28/11: o livro usa farinha panko, que contém glúten)"
+    ],
+    obs: ["Rende 25 unidades; porção sugerida 3 unidades. Sem selos no livro (a receita original leva farinha panko).", "Conservação (prazos do livro, sem verificação independente): geladeira 3 dias, freezer 3 meses.", "Sem glúten (nota da casa, não está no livro): esta receita levava farinha panko (com glúten) e entra no app já com a troca aprovada pela Val em 28/11, 30 g de farinha de rosca sem glúten na mesma quantidade; o texto do livro segue preservado nas demais partes."],
+    passos: [
+      { t: "Comprar o frango já moído ou processar o peito de frango em um processador." },
+      { t: "Levar o frango moído a uma tigela grande e juntar os temperos (sal, páprica, alho em pó e pimenta-do-reino)." },
+      { t: "Juntar a farinha de rosca sem glúten e o parmesão ralado. (adaptação da casa, aprovada pela Val em 28/11)" },
+      { t: "Misturar muito bem com uma colher até incorporar todos os ingredientes." },
+      { t: "Modelar os nuggets e dispor em uma assadeira ou tampa forrada com filme plástico, para não grudar. Levar ao congelador por 6 a 12 horas." },
+      { t: "Depois de congelados, transferir para um saquinho ou pote com tampa." },
+      { t: "Air fryer: levar descongelado ou congelado direto a 180 °C por cerca de 20 minutos, ou até dourar.", min: 20 },
+      { t: "Forno: assar em forno preaquecido a 180 °C por cerca de 30 minutos, ou até dourar.", min: 30 }
+    ]
+  },
+  {
+    titulo: "Panqueca verde funcional com frango cremoso",
+    fonte: "Livro Refeições Saudáveis para Congelar, de Patrícia Stênico, pág. 111. Lote enviado pela Val em 28/11/2026.",
+    ingredientes: [
+      "4 ovos",
+      "3 folhas de couve manteiga, sem talos",
+      "2 e 1/2 xícaras (chá) de leite integral",
+      "1 colher (chá) de sal marinho integral",
+      "3 xícaras (chá) de farinha de aveia",
+      "Recheio e finalização:",
+      "3 xícaras (chá) de frango desfiado da nutri (receita Frango desfiado da nutri, neste app)",
+      "3 colheres (sopa) de creme de ricota",
+      "3 xícaras (chá) de molho de tomate (o livro indica molho de tomate artesanal; na casa, usar o molho de tomate da casa)",
+      "70 g de queijo parmesão ralado ou muçarela"
+    ],
+    obs: ["Rende 17 unidades; porção sugerida 2 unidades. Selo do livro: Zero Glúten.", "Conservação (prazos do livro, sem verificação independente): geladeira 3 dias, freezer 3 meses.", "Dica do livro: colocar pouco molho de tomate para congelar.", "Sem glúten (nota da casa, não está no livro): a lista de ingredientes cita farinha de aveia e o preparo oferece a troca por farinha de arroz, que é a opção segura para a casa; se preferir aveia, precisa ser certificada sem glúten."],
+    passos: [
+      { t: "Preparar o molho de tomates. Reservar." },
+      { t: "Misturar o creme de ricota com o frango desfiado. Reservar." },
+      { t: "No liquidificador, bater os 4 ovos com as 3 folhas de couve manteiga, o leite e o sal. Em seguida juntar a farinha de aveia (ou farinha de arroz) e bater por cerca de 2 minutos. Acertar a textura da massa com leite ou farinha, se necessário." },
+      { t: "Untar uma frigideira antiaderente com azeite e preparar os discos de panqueca." },
+      { t: "Rechear os discos, enrolar e levar a um refratário. Cobrir com molho de tomate e queijo parmesão ou muçarela ralada. Congelar ou levar ao forno preaquecido a 180 °C por 15 a 20 minutos. Pronto para servir." }
+    ]
+  },
+  {
+    titulo: "Patê de salaminho",
+    fonte: "Instagram @vanessacosta.receitas, enviada pela Val",
+    ingredientes: [
+      "100g salaminho",
+      "130g muçarela ou parmesão",
+      "300g cream cheese",
+      "Cheiro-verde a gosto",
+      "30g azeitona (opcional)",
+      "Caldo de 1 limão",
+      "Decoração: 50g amêndoas ou castanhas",
+      "Decoração: 100g salaminho",
+      "Decoração: raspas de 1 limão"
+    ],
+    obs: ["O modo de preparo é uma sugestão, adaptada de receitas parecidas (a receita original da autora não foi encontrada). Ingredientes e quantidades são os da receita enviada.", "Sem sal: provar antes de servir.", "Servir com batata ou torrada sem glúten (torradinha e pão sírio comuns têm glúten)."],
+    passos: [
+      { t: "(sugestão) Tirar a pele do salaminho e cortar em pedaços. Ralar ou cortar o queijo." },
+      { t: "(sugestão) No processador, bater o salaminho, o queijo, o cream cheese, o limão e a azeitona em pulsos, até virar uma pasta cremosa (sem exagerar)." },
+      { t: "(sugestão) Juntar o cheiro-verde picado e provar o sal." },
+      { t: "(sugestão) Levar à geladeira por pelo menos 1 hora.", min: 60 },
+      { t: "(sugestão) Decorar com o salaminho em cubinhos, as castanhas picadas e as raspas de limão." },
+      { t: "(sugestão) Servir gelado, com batata ou torrada sem glúten." }
+    ]
+  },
+  {
+    titulo: "Pernil desfiado na panela de pressão",
+    fonte: "Livro Refeições Saudáveis para Congelar, de Patrícia Stênico, pág. 49. Lote enviado pela Val em 28/11/2026.",
+    ingredientes: [
+      "1 kg de pernil suíno em cubos",
+      "2 colheres (sopa) de azeite de oliva extravirgem (26 g)",
+      "2 cebolas em cubos (220 g)",
+      "1 pimentão vermelho em cubinhos (150 g)",
+      "1 colher (sobremesa) de pasta de alho (15 g)",
+      "2 colheres (sopa) de extrato de tomate ou passata de tomate (30 g)",
+      "1/2 colher (chá) de pimenta calabresa",
+      "2 colheres (chá) de páprica defumada",
+      "1 folha de louro",
+      "2 colheres (chá) de sal marinho",
+      "Pimenta-do-reino a gosto",
+      "Água fervente para cobrir a carne"
+    ],
+    obs: ["Cerca de 1,1 kg; porção sugerida 100 g. Selos do livro: Zero Glúten e Zero Lactose.", "Conservação (prazos do livro, sem verificação independente): geladeira 3 dias, freezer 3 meses.", "Sugestão de consumo do livro: com pão francês. Casa (sem glúten): servir com pão sem glúten, arroz ou purê."],
+    passos: [
+      { t: "Regar uma panela de pressão com azeite, colocar alguns cubos de pernil e ir selando aos poucos, já temperando com sal e pimenta-do-reino." },
+      { t: "Retirar os cubos selados e reservar em um prato." },
+      { t: "Quando todos estiverem dourados e reservados, regar mais um fio de azeite na panela e juntar a cebola e o pimentão picado sem sementes." },
+      { t: "Refogar e adicionar o alho e o extrato de tomate ou passata." },
+      { t: "Temperar com sal, pimenta calabresa e páprica defumada." },
+      { t: "Voltar os cubos de pernil para a panela. Cobrir com água fervente, cerca de 2 a 3 cm acima do pernil, e juntar a folha de louro." },
+      { t: "Fechar a panela e, ao pegar pressão, marcar 45 minutos.", min: 45 },
+      { t: "Desligar e deixar a pressão sair naturalmente. Abrir e desfiar o pernil com um fuê ou garfo. Finalizar com cheiro verde picado (opcional)." }
+    ]
+  },
+  {
+    titulo: "Picadinho suculento de carne (versão do livro do freezer, em tiras)",
+    fonte: "Livro Refeições Saudáveis para Congelar, de Patrícia Stênico, pág. 71. Lote enviado pela Val em 28/11/2026.",
+    ingredientes: [
+      "500 g de carne cortada em tiras (alcatra, contrafilé ou maminha)",
+      "2 colheres (sopa) de shoyu light",
+      "1 colher (chá) de amido de milho",
+      "1 colher (sopa) de azeite de oliva",
+      "Ingredientes do molho:",
+      "1 xícara (chá) de caldo de carne caseiro",
+      "1 cebola média picada",
+      "2 dentes de alho amassados",
+      "1 colher (sopa) de amido de milho, dissolvido em 1 colher (sopa) de água fria",
+      "2 colheres (sopa) de shoyu light",
+      "Sal marinho integral a gosto"
+    ],
+    obs: ["Rende 4 porções. Selos do livro: Zero Glúten e Zero Lactose.", "Conservação (prazos do livro, sem verificação independente): geladeira 3 dias, freezer 3 meses.", "Sem glúten (nota da casa, não está no livro): o livro usa shoyu comum, que contém glúten; na casa, usar shoyu sem glúten na mesma quantidade. O caldo indicado no livro é caseiro; se usar industrializado, conferir o rótulo."],
+    passos: [
+      { t: "Temperar as tiras de carne com o shoyu e o amido de milho e misturar bem." },
+      { t: "Em uma frigideira, esquentar o azeite, fritar a carne por cerca de 3 minutos e retirar. Reservar." },
+      { t: "Na mesma frigideira, refogar a cebola e o alho. Acrescentar o caldo de carne, o amido dissolvido e o shoyu, e misturar bem." },
+      { t: "Voltar a carne para a frigideira e deixar cozinhar por cerca de 4 minutos, até o molho engrossar e reduzir. Acertar o sal. Pronto para servir ou para congelar." }
+    ]
+  },
+  {
+    titulo: "Quibe de forno com queijo",
+    fonte: "Livro Refeições Saudáveis para Congelar, de Patrícia Stênico, pág. 112. Lote enviado pela Val em 28/11/2026.",
+    ingredientes: [
+      "1,6 kg de patinho moído",
+      "4 xícaras (chá) de quinoa cozida",
+      "4 ovos",
+      "1 cebola em cubinhos",
+      "2 xícaras (chá) de cheiro verde picado",
+      "5 folhas de hortelã picadas",
+      "2 colheres (sopa) de farinha de aveia",
+      "1 colher (sopa) de sal",
+      "Recheio:",
+      "140 g de creme de ricota (20 g para cada quibe)",
+      "140 g de muçarela ralada (20 g para cada quibe)"
+    ],
+    obs: ["Rende 7 porções; porção sugerida meia porção. Sem selos no livro (leva farinha de aveia).", "Conservação (prazos do livro, sem verificação independente): geladeira 3 dias, freezer 3 meses.", "Sem glúten (nota da casa, não está no livro): usar somente farinha de aveia certificada sem glúten."],
+    passos: [
+      { t: "Misturar muito bem todos os ingredientes em uma tigela grande, exceto o recheio." },
+      { t: "Dividir a massa em 7 porções e montar os 7 quibes na marmitinha: cerca de 140 g de carne temperada na base, o recheio (ricota e muçarela) e mais 140 g de carne por cima." },
+      { t: "Levar à air fryer a 180 °C por 25 minutos, ou até dourar.", min: 25 },
+      { t: "Se estiver congelado: 180 °C por 30 minutos, finalizando por mais 5 minutos a 200 °C.", min: 30 },
+      { t: "Servir com salada ou mix de legumes." }
+    ]
+  },
+  {
+    titulo: "Ragu de paleta / Carne desfiada",
+    fonte: "Livro Refeições Saudáveis para Congelar, de Patrícia Stênico, pág. 52. Lote enviado pela Val em 28/11/2026.",
+    ingredientes: [
+      "1,5 kg de paleta em cubos",
+      "2 colheres (sopa) de azeite de oliva extravirgem (26 g)",
+      "2 colheres (sopa) de pasta de alho (30 g)",
+      "1 cebola em cubos (120 g)",
+      "1 cenoura pequena em cubos (80 g)",
+      "1 colher (sopa) de páprica",
+      "1 colher (sopa) de shoyu (15 g)",
+      "1 colher (café) de sal",
+      "Pimenta-do-reino a gosto",
+      "Água fervente suficiente para ficar nivelada à carne"
+    ],
+    obs: ["Cerca de 1,2 kg; porção sugerida 100 g. Selos do livro: Zero Glúten e Zero Lactose.", "Conservação (prazos do livro, sem verificação independente): geladeira 3 dias, freezer 3 meses.", "O livro sugere usar em sanduíches, purês, polenta cremosa, recheio de tortas, escondidinho, caldos e sopas, ou com arroz, feijão e salada. A foto do livro acompanha papardele (massa com glúten).", "Sem glúten (nota da casa, não está no livro): o livro usa shoyu comum, que contém glúten; na casa, usar shoyu sem glúten na mesma quantidade. O acompanhamento da foto do livro é papardele (massa com glúten): na casa, trocar por arroz, purê ou massa sem glúten."],
+    passos: [
+      { t: "Em uma panela de pressão com azeite, refogar a cebola e a pasta de alho; em seguida juntar os cubos de carne e selar por aproximadamente 10 minutos." },
+      { t: "Acrescentar a cenoura descascada em cubos, o shoyu e cobrir com água fervente. Tampar a panela." },
+      { t: "Ao pegar pressão, abaixar o fogo e marcar 40 minutos.", min: 40 },
+      { t: "Esperar sair toda a pressão, abrir a tampa e desfiar a carne com um fuê ou garfo: ela desmancha facilmente." },
+      { t: "Resfriar a carne na geladeira, porcionar e congelar." }
+    ]
+  },
+  {
+    titulo: "Rocambole de carne moída sem glúten (Assado a Vienense)",
+    fonte: "Livro Refeições Saudáveis para Congelar, de Patrícia Stênico, pág. 64. Lote enviado pela Val em 28/11/2026.",
+    ingredientes: [
+      "2 kg de patinho moído",
+      "2 colheres (sobremesa) de sal (15 g)",
+      "1 colher (sopa) de páprica defumada (8 g)",
+      "1 colher (sopa) cheia de chimichurri (10 g)",
+      "1 colher (sopa) de cebola em pó (15 g)",
+      "1 xícara (chá) de cheiro verde picado (30 g)",
+      "1 cenoura ralada ou processada, crua (120 g)",
+      "Recheio (para os 2 rocamboles):",
+      "16 fatias de muçarela (320 g)",
+      "Bacon em fatias (150 g)",
+      "1 pote de cream cheese (150 g)"
+    ],
+    obs: ["Rende 2 rocamboles (2,1 kg no total); porção sugerida 1 fatia (cerca de 130 g). Selo do livro: Zero Glúten.", "Conservação (prazos do livro, sem verificação independente): geladeira 3 dias, freezer 3 meses.", "Sem glúten (nota da casa, não está no livro): conferir o rótulo do bacon (embutido)."],
+    passos: [
+      { t: "Em uma tigela grande, misturar bem todos os ingredientes da carne." },
+      { t: "Montar dois rocamboles iguais: dividir a carne temperada em duas partes (reservar uma para montar o segundo rocambole na sequência)." },
+      { t: "Abrir metade da carne sobre o filme plástico, espalhar o recheio (8 fatias de muçarela, 5 fatias de bacon e 75 g de cream cheese) e enrolar." },
+      { t: "Usar o filme plástico para dar o formato, deixar bem fechado e apertado, fechar as laterais e reforçar com mais uma camada de plástico bem apertado." },
+      { t: "Antes de assar, levar à geladeira de um dia para o outro ou por pelo menos 3 horas, para firmar e evitar que o recheio saia." },
+      { t: "Air fryer (direto do freezer): assar por 40 minutos, 20 minutos a 160 °C e depois 20 minutos a 180 °C, ou até dourar.", min: 40 },
+      { t: "Forno (direto do freezer): retirar o filme plástico, levar a uma assadeira e cobrir com papel-alumínio. Assar a 180 °C por 30 minutos, retirar o alumínio e terminar a 200 °C por mais 30 minutos, ou até dourar.", min: 30 }
+    ]
+  },
+  {
+    titulo: "Sobrecoxa teriyaki",
+    fonte: "Livro Refeições Saudáveis para Congelar, de Patrícia Stênico, pág. 90. Lote enviado pela Val em 28/11/2026.",
+    ingredientes: [
+      "1,2 kg de sobrecoxa sem osso e sem pele",
+      "7 colheres (sopa) de shoyu light",
+      "4 colheres (sopa) de mel orgânico",
+      "2 colheres (sopa) de vinagre de arroz",
+      "2 cubinhos de gengibre ralado ou picado (5 g)",
+      "3 dentes de alho amassados",
+      "3 colheres (sopa) de amido de milho (30 g)",
+      "Cebolinha picada para finalizar",
+      "Molho levemente picante (contém lactose, aviso do livro):",
+      "2 colheres (sopa) cheias de coalhada ou maionese light",
+      "1 colher (sopa) de extrato de tomate",
+      "1 colher (sobremesa) de mostarda Dijon ou amarela",
+      "Pitada de sal"
+    ],
+    obs: ["Rende 7 porções. Selos do livro: Zero Glúten e Zero Lactose (o molho separado contém lactose).", "Conservação (prazos do livro, sem verificação independente): geladeira 3 dias, freezer 3 meses.", "Sem glúten (nota da casa, não está no livro): o livro usa shoyu comum, que contém glúten; na casa, usar shoyu sem glúten na mesma quantidade. Mostarda (no molho): conferir o rótulo."],
+    passos: [
+      { t: "Frango: em uma panela de pressão, selar o frango." },
+      { t: "Juntar todos os ingredientes e misturar." },
+      { t: "Tampar a panela e, ao iniciar a pressão, marcar 20 minutos. Depois é só desfiar mexendo com um fuê ou colher: desmancha facilmente.", min: 20 },
+      { t: "Molho: juntar todos os ingredientes e misturar. Colocar em uma bisnaga para finalizar as marmitinhas." },
+      { t: "O livro sugere preparar arroz branco ou integral e montar as marmitinhas." }
+    ]
+  },
+  {
+    titulo: "Torta cremosa com morangos",
+    categoria: "doce",
+    fonte: "Instagram @chefluana.oficial (Chef Luana): torta cremosa com morangos, versão adaptada. Enviada pelo Chico em 30/11/2026.",
+    ingredientes: [
+      "300 g de ricota fresca",
+      "170 g de iogurte natural",
+      "2 ovos",
+      "60 g de adoçante culinário granulado com equivalência 1:1 ao açúcar",
+      "20 g de amido de milho",
+      "1 colher de chá de baunilha",
+      "150 g de morangos higienizados, secos e picados",
+      "Leite em pó para finalizar, se desejar"
+    ],
+    obs: ["Versão adaptada: as medidas são uma sugestão de adaptação da autora, pois não aparecem no vídeo.", "Esta versão contém lactose.", "Forma de 18 cm. Mantenha refrigerada.", "Calorias: pendentes (rendimento e tipo de adoçante não informados)."],
+    passos: [
+      { t: "Preaquecer o forno a 170 °C e forrar o fundo de uma forma de 18 cm." },
+      { t: "Bater a ricota, o iogurte, os ovos, o adoçante, o amido e a baunilha até obter um creme liso." },
+      { t: "Colocar o creme na forma, distribuir os morangos e pressionar levemente para acomodar na massa." },
+      { t: "Assar por cerca de 35 a 45 minutos, até as bordas firmarem e o centro ainda tremer levemente, sem estar líquido.", min: 35 },
+      { t: "Deixar esfriar e refrigerar por pelo menos 4 horas antes de desenformar.", min: 240 },
+      { t: "Finalizar com um pouco de leite em pó, se desejar. Manter refrigerada." }
+    ]
+  },
+  {
+    titulo: "Torta de atum (ou de frango desfiado)",
+    fonte: "Receiteria, Torta de atum low carb, de Tatiana Tambellini: https://www.receiteria.com.br/receita/torta-de-atum-low-carb/",
+    ingredientes: [
+      "1 lata de atum sólido em óleo",
+      "1 cebola pequena (130 g)",
+      "1 tomate pequeno (100 g)",
+      "Cebolinha picada a gosto",
+      "3 ovos",
+      "1 caixinha de creme de leite (200 g)",
+      "150 g de mussarela ralada",
+      "1 colher de sopa de fermento químico em pó",
+      "1 colher de sopa de azeite",
+      "1/2 colher de chá de páprica",
+      "1/2 colher de chá de alho em pó",
+      "Sal e pimenta-do-reino a gosto",
+      "Queijo parmesão ralado para finalizar"
+    ],
+    obs: ["Rende 6 a 8 porções. Tempo: cerca de 40 min.", "A receita-fonte é de atum. Na casa também é feita com frango desfiado no lugar do atum, sem quantidade definida em gramas: a quantidade de frango fica a critério de quem prepara.", "Sem glúten: a massa não leva farinha; conferir o rótulo do fermento químico (alguns levam amido com glúten).", "Calorias (estimativa, base TACO): cerca de 1.590 kcal no total na versão de atum, supondo 120 g de atum escorrido; uns 265 kcal por porção (6) e 200 (8). Com frango desfiado no lugar do atum o cálculo fica pendente: a quantidade de frango não está definida."],
+    passos: [
+      { t: "Escorrer e enxaguar o atum." },
+      { t: "Picar o tomate (sem sementes) e a cebola em cubos pequenos e misturar ao atum com cebolinha, páprica, alho em pó, pimenta, sal e azeite; reservar o recheio." },
+      { t: "Para a massa, bater no liquidificador os ovos, o creme de leite, a mussarela e o sal por cerca de 5 min, até ficar liso e cremoso.", min: 5 },
+      { t: "Incorporar o fermento com uma espátula." },
+      { t: "Em forma redonda de 25 cm untada com azeite, colocar metade da massa, espalhar o recheio e cobrir com o restante da massa." },
+      { t: "Polvilhar parmesão e assar em forno preaquecido a 200 °C por cerca de 35 min, até gratinar.", min: 35 }
+    ]
+  }
+];
+
+function $(id){return document.getElementById(id)}
+function pad(n){return (n<10?'0':'')+n}
+
+/* ===== Relógio e data ===== */
+var blink = true;
+function tickClock(){
+  var d = new Date(); blink = !blink;
+  $('time').innerHTML = pad(d.getHours()) + '<span style="opacity:' + (blink?.9:.25) + '">:</span>' + pad(d.getMinutes());
+  var semana = ['domingo','segunda-feira','terça-feira','quarta-feira','quinta-feira','sexta-feira','sábado'];
+  var meses = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+  var s = semana[d.getDay()] + ', ' + d.getDate() + ' de ' + meses[d.getMonth()] + ' de ' + d.getFullYear();
+  $('date').textContent = s.charAt(0).toUpperCase() + s.slice(1);
+}
+tickClock(); setInterval(tickClock, 1000);
+
+/* ===== Cronômetro e alarme ===== */
+var endAt = 0, left = 0, running = false, ringTimer = null, ctx = null;
+function audio(){
+  try{
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if(!ctx && AC) ctx = new AC();
+    if(ctx && ctx.state === 'suspended' && typeof ctx.resume === 'function') ctx.resume();
+    // Safari antigo exige desbloquear o áudio durante um toque.
+    if(ctx && !ctx._cozinhaUnlocked){
+      var source = ctx.createBufferSource();
+      source.buffer = ctx.createBuffer(1, 1, 22050);
+      source.connect(ctx.destination);
+      source.start(0);
+      ctx._cozinhaUnlocked = true;
+    }
+  }catch(e){}
+}
+function beep(){
+  if(!ctx) return;
+  [0,.22,.44].forEach(function(dt){
+    var o = ctx.createOscillator(), g = ctx.createGain(), t = ctx.currentTime + dt;
+    o.type = 'sine'; o.frequency.value = 880;
+    g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(.6,t+.02); g.gain.exponentialRampToValueAtTime(.0001,t+.18);
+    o.connect(g); g.connect(ctx.destination); o.start(t); o.stop(t+.2);
+  });
+}
+function show(ms){
+  var s = Math.max(0, Math.ceil(ms/1000));
+  $('tdisp').textContent = pad(Math.floor(s/60)) + ':' + pad(s%60);
+}
+function start(min){
+  audio(); stopAlarm();
+  left = min*60000; endAt = Date.now() + left; running = true;
+  $('pause').textContent = 'Pausar'; show(left);
+}
+function ring(){
+  running = false; left = 0; show(0);
+  $('timer').className = 'card ring';
+  beep(); ringTimer = setInterval(beep, 1400);
+  if(navigator.vibrate) navigator.vibrate([400,200,400]);
+}
+function stopAlarm(){
+  if(ringTimer){ clearInterval(ringTimer); ringTimer = null; }
+  $('timer').className = 'card';
+}
+setInterval(function(){
+  if(running){
+    left = endAt - Date.now();
+    if(left <= 0) ring(); else show(left);
+  }
+}, 200);
+
+var mb = document.querySelectorAll('[data-min]');
+for(var i=0;i<mb.length;i++){ (function(b){ b.onclick = function(){ start(+b.getAttribute('data-min')); }; })(mb[i]); }
+$('plus').onclick = function(){
+  audio(); stopAlarm();
+  if(running){ endAt += 60000; left = endAt - Date.now(); }
+  else { left += 60000; $('pause').textContent = 'Iniciar'; }
+  show(left);
+};
+$('pause').onclick = function(){
+  audio();
+  if(running){ running = false; left = endAt - Date.now(); this.textContent = 'Continuar'; }
+  else if(left > 0){ endAt = Date.now() + left; running = true; this.textContent = 'Pausar'; }
+};
+$('reset').onclick = function(){ running = false; left = 0; show(0); $('pause').textContent = 'Pausar'; stopAlarm(); };
+$('stop').onclick = function(){ stopAlarm(); show(0); };
+
+/* ===== Música: Antena 1 ao vivo ===== */
+var radio = $('radio');
+$('mplay').onclick = function(){
+  audio();
+  $('mstat').textContent = 'Conectando…';
+  radio.play();
+};
+$('mstop').onclick = function(){
+  radio.pause();
+  // Recarrega o stream na próxima vez, sem guardar trecho antigo.
+  try{ radio.load(); }catch(e){}
+  $('mstat').textContent = 'Toque em Tocar para ouvir ao vivo';
+};
+radio.onplaying = function(){ $('mstat').textContent = 'Tocando ao vivo'; };
+radio.onerror = function(){ $('mstat').textContent = 'Não consegui tocar. Verifique a internet.'; };
+radio.onstalled = function(){ $('mstat').textContent = 'Sinal lento, aguarde…'; };
+
+/* ===== Receitas: escolha, ingredientes e preparo ===== */
+var ridx = 0, idx = 0, stage = 'ing', cat = 'sal';
+var sel = $('rsel');
+function fillSel(){
+  sel.innerHTML = '';
+  for(var r=0;r<RECEITAS.length;r++){
+    var doce = RECEITAS[r].categoria === 'doce';
+    if((cat === 'doc') !== doce) continue;
+    var op = document.createElement('option');
+    op.value = r; op.textContent = RECEITAS[r].titulo;
+    sel.appendChild(op);
+  }
+}
+fillSel();
+function setCat(c){
+  cat = c;
+  $('catsal').className = c === 'sal' ? 'btn on' : 'btn';
+  $('catdoc').className = c === 'doc' ? 'btn on' : 'btn';
+  fillSel();
+  ridx = +sel.value; idx = 0; stage = 'ing'; render();
+}
+$('catsal').onclick = function(){ setCat('sal'); };
+$('catdoc').onclick = function(){ setCat('doc'); };
+function cur(){ return RECEITAS[ridx]; }
+function renderDots(){
+  var P = cur().passos, dh = '';
+  for(var k=0;k<P.length;k++) dh += '<i class="' + (k<=idx ? 'on' : '') + '"></i>';
+  $('dots').innerHTML = dh;
+}
+function renderIngr(){
+  var h = '<h2 style="font-size:26px;font-weight:700;margin-bottom:8px">' + cur().titulo + '</h2><ul>';
+  for(var k=0;k<cur().ingredientes.length;k++) h += '<li>' + cur().ingredientes[k] + '</li>';
+  h += '</ul>';
+  var R = cur(), n = '';
+  if(R.obs) for(var q=0;q<R.obs.length;q++) n += '<div style="margin-top:6px">' + R.obs[q] + '</div>';
+  if(R.fonte) n += '<div style="margin-top:6px">Fonte: ' + R.fonte + '</div>';
+  h += '<div id="rnote">' + n + '<div style="margin-top:6px">Confira os ingredientes e toque em Preparo para começar o passo a passo.</div></div>';
+  $('rbody').innerHTML = h;
+}
+function renderStep(){
+  var P = cur().passos, p = P[idx];
+  renderDots();
+  var h = '<div id="stepn">Passo ' + (idx+1) + ' de ' + P.length + '</div>' +
+          '<div id="steptxt">' + p.t + '</div>';
+  if(p.min) h += '<button class="btn" id="stepbtn">Iniciar cronômetro de ' + p.min + ' min</button>';
+  $('rbody').innerHTML = h;
+  if(p.min) $('stepbtn').onclick = function(){ start(p.min); };
+  $('prev').disabled = idx === 0;
+  $('next').disabled = idx === P.length-1;
+}
+function render(){
+  if(stage === 'ing'){
+    $('tabing').className = 'btn on'; $('tabprep').className = 'btn';
+    $('dots').style.display = 'none'; $('stepnav').style.display = 'none';
+    renderIngr();
+  }else{
+    $('tabing').className = 'btn'; $('tabprep').className = 'btn on';
+    $('dots').style.display = '-webkit-flex'; $('dots').style.display = 'flex';
+    $('stepnav').style.display = '-webkit-flex'; $('stepnav').style.display = 'flex';
+    renderStep();
+  }
+}
+sel.onchange = function(){ ridx = +sel.value; idx = 0; stage = 'ing'; render(); };
+$('tabing').onclick = function(){ stage = 'ing'; render(); };
+$('tabprep').onclick = function(){ stage = 'prep'; render(); };
+$('prev').onclick = function(){ if(idx>0){ idx--; renderStep(); } };
+$('next').onclick = function(){ if(idx<cur().passos.length-1){ idx++; renderStep(); } };
+render();
+
+/* ===== Tela acesa: apenas navegadores compatíveis =====
+   No iOS 9, use Bloqueio Automático > Nunca nos Ajustes do iPad.
+   Alarme requer página aberta e tela desbloqueada. */
+function keepAwake(){
+  try{ if(navigator.wakeLock) navigator.wakeLock.request('screen'); }catch(e){}
+}
+keepAwake();
+document.addEventListener('visibilitychange', function(){ if(!document.hidden) keepAwake(); });
+document.addEventListener('touchstart', audio, false);
+</script>
+</body>
+</html>
